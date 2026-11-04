@@ -428,6 +428,7 @@ export function AdminDashboard() {
           <div className={styles.contacts}>{item.phone ? <a href={`tel:${item.phone}`}>{item.phone}</a> : null}{item.email ? <a href={`mailto:${item.email}`}>{item.email}</a> : null}</div>
         </div>
         <span className={`${styles.badge} ${statusClass(item.status)}`}>{statusLabels[item.status]}</span>
+        {"customer_response" in item && item.customer_response ? <small>{item.customer_response === "confirmed" ? "Klijent je potvrdio dolazak" : "Klijent je otkazao termin"}</small> : null}
         <div className={styles.bookingActions}>
           {item.status === "pending" ? <><button className={styles.primarySmall} disabled={Boolean(busyBookingId)} onClick={() => item.id && void updateStatus(item.id, "confirmed", item.recordType)}>{busyBookingId === item.id ? "Čuvanje…" : "Potvrdi"}</button><button className={styles.secondarySmall} disabled={Boolean(busyBookingId)} onClick={() => item.id && void updateStatus(item.id, "rejected", item.recordType)}>Odbij</button></> : null}
           {item.status === "confirmed" ? <button className={styles.secondarySmall} disabled={Boolean(busyBookingId)} onClick={() => item.id && void updateStatus(item.id, "cancelled", item.recordType)}>{busyBookingId === item.id ? "Čuvanje…" : "Otkaži"}</button> : null}

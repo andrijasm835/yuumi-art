@@ -105,3 +105,53 @@ For production, `BOOKING_FROM_EMAIL` should use a Resend-verified sending domain
 16. Verify `/admin` is noindex.
 
 Recommended production abuse protection: add an edge/CDN rate limit or Turnstile in front of `/api/booking` if traffic increases. The server currently rejects oversized requests, validates all booking fields, and keeps Supabase as the source of truth, but it does not claim production-grade IP rate limiting without an external service.
+
+## Automatic appointment reminders
+
+Apply `20261104195122_booking_customer_reminders.sql` before deploying this feature.
+Set two additional **server-only** secrets on the app:
+
+```bash
+CRON_SECRET=<random secret, at least 32 characters>
+BOOKING_RESPONSE_SECRET=<different random secret, at least 32 characters>
+```
+
+Generate each value with `openssl rand -hex 32`. Also configure the existing
+`RESEND_API_KEY`, `BOOKING_FROM_EMAIL`, `BOOKING_ADMIN_EMAIL` and final HTTPS
+`NEXT_PUBLIC_SITE_URL`. Missing mail configuration leaves reminders pending.
+Never use a localhost URL for production emails.
+
+Enable **one** scheduler:
+
+- Vercel: `vercel.json` calls the authenticated endpoint hourly. The hosting plan
+  must support hourly cron jobs. Vercel sends `CRON_SECRET` as a bearer token.
+- Docker: `docker compose --profile automation up -d` starts the optional worker,
+  which calls the app every 15 minutes. The current compose file is for local
+  development; use production app configuration and the real public site URL for deployment.
+- Other hosts: run `node scripts/booking-reminder-worker.mjs` with `CRON_SECRET`
+  and `BOOKING_REMINDER_URL=https://yourdomain.com/api/cron/booking-reminders`,
+  or schedule an authenticated GET to that endpoint every 15–60 minutes.
+
+The first scheduler run at or after two local calendar days before the appointment
+(Europe/Belgrade, same local time) sends the client a confirmation/cancellation
+email and Adriana an admin reminder. Bookings made with less notice receive it
+on the next run. Pending **and** admin-confirmed appointments are included.
+Appointments without email still generate Adriana's reminder. Education inquiries
+are excluded. No reply does not cancel the appointment.
+
+Links open a page with a final confirmation button; simply opening/scanning a link
+never changes a booking. The first submitted response is final. A client confirmation
+sets the booking to `confirmed`; cancellation sets it to `cancelled`, immediately
+releasing its interval. Links stop allowing changes at the appointment start and
+are invalidated if the date, time or recipient changes. Adriana receives a response
+email with an admin link, and the dashboard identifies the client's response.
+
+A database lease prevents overlapping job runs from claiming the same batch.
+Each run processes up to 25 bookings. Successful sends are recorded individually;
+failed sends and admin response notifications retry on subsequent runs using Resend
+idempotency keys. An outage longer than Resend's idempotency retention can produce
+a duplicate if delivery succeeded but recording it in the database failed.
+
+Before production activation, test a pending and confirmed appointment, repeated
+clicks, cancellation and slot release, an expired link, a missing-email booking,
+and a failed email retry. Local automated tests do not send real emails.

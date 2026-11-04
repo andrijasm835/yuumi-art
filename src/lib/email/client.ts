@@ -23,6 +23,7 @@ export type SendEmailInput = {
   subject: string;
   react: ReactNode;
   idempotencyKey: string;
+  requireConfigured?: boolean;
 };
 
 let testSender: ((input: SendEmailInput) => Promise<void>) | undefined;
@@ -39,6 +40,7 @@ export async function sendTransactionalEmail(input: SendEmailInput) {
 
   const from = process.env.BOOKING_FROM_EMAIL;
   if (!resend || !from) {
+    if (input.requireConfigured) throw new Error("Email sending is not configured.");
     console.warn("Booking email skipped: RESEND_API_KEY or BOOKING_FROM_EMAIL is not configured.");
     return;
   }

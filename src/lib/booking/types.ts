@@ -27,6 +27,12 @@ export type BookingRecord = {
   note?: string | null;
   created_at?: string;
   updated_at?: string;
+  reminder_sent_at?: string | null;
+  reminder_admin_sent_at?: string | null;
+  reminder_claim_until?: string | null;
+  customer_response?: "confirmed" | "cancelled" | null;
+  customer_responded_at?: string | null;
+  response_admin_sent_at?: string | null;
 };
 
 export type BookingInquiryRecord = {

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { availableTimeSlots, blockingIntervals, dateHasAvailableSlot } from "@/lib/booking/availability";
-import { belgradeDate, intervalsOverlap } from "@/lib/booking/time";
+import { addDays, belgradeDate, intervalsOverlap, weekdayForDate } from "@/lib/booking/time";
 import { isDatabaseOverlapError, validateBookingRequestShape } from "@/lib/booking/server";
 import { validateCustomerDetails } from "@/lib/booking/validation";
 import { isAuthorizedAdmin } from "@/lib/supabase/server";
@@ -10,7 +10,9 @@ import { nextSelectionState, stepsForSchedulingMode } from "@/lib/booking/flow";
 import type { AvailabilityException, BookingRecord, WeeklyAvailability } from "@/lib/booking/types";
 
 const weekly: WeeklyAvailability[] = [{ weekday: 1, start_time: "10:00", end_time: "18:00", active: true }];
-const monday = "2026-10-05";
+// Keep availability fixtures in the future; past dates intentionally have no slots.
+const today = belgradeDate();
+const monday = addDays(today, 7 + (8 - weekdayForDate(today)) % 7);
 
 test("boundary bookings do not overlap when one ends as another begins", () => {
   assert.equal(intervalsOverlap({ start: "10:00", end: "11:30" }, { start: "11:30", end: "13:00" }), false);
