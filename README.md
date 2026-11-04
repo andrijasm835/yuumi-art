@@ -123,8 +123,13 @@ Never use a localhost URL for production emails.
 
 Enable **one** scheduler:
 
-- Vercel: `vercel.json` calls the authenticated endpoint hourly. The hosting plan
-  must support hourly cron jobs. Vercel sends `CRON_SECRET` as a bearer token.
+- Production (Vercel Hobby): Supabase Cron calls the endpoint every 15 minutes.
+  Store the same `CRON_SECRET` in Supabase Vault as `yuumi_booking_cron_secret`,
+  then apply `20261104202455_schedule_booking_reminders.sql`. The job is named
+  `yuumi-booking-reminders`. Its bearer credential stays in Vault.
+- Vercel Pro: alternatively add an hourly cron to `vercel.json` and disable the
+  Supabase job. Vercel sends `CRON_SECRET` as a bearer token. Hobby supports daily
+  Vercel cron jobs only, so `vercel.json` deliberately has no cron configuration.
 - Docker: `docker compose --profile automation up -d` starts the optional worker,
   which calls the app every 15 minutes. The current compose file is for local
   development; use production app configuration and the real public site URL for deployment.
