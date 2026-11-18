@@ -6,7 +6,7 @@ import { validateCustomerDetails, hasValidationErrors } from "@/lib/booking/vali
 import { getBookingsForDate, getBookingsForDates, getExceptionsForDate, getExceptionsForDates, getWeeklyAvailability } from "@/lib/booking/repository";
 import { notifyNewBookingRequest, notifyNewInquiryRequest } from "@/lib/booking/notifications";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { addDays, belgradeDate } from "@/lib/booking/time";
+import { bookableDateRange } from "@/lib/booking/time";
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const timePattern = /^\d{2}:\d{2}$/;
@@ -50,11 +50,10 @@ export function isDatabaseOverlapError(error: unknown) {
   return message.includes("no_active_booking_overlap") || message.includes("conflicting key value") || message.includes("23P01");
 }
 
-export async function getBookableDates(serviceId: string, count = 45) {
+export async function getBookableDates(serviceId: string) {
   const service = getBookingService(serviceId);
   if (!service || service.schedulingMode !== "appointment") return [];
-  const start = belgradeDate();
-  const dates = Array.from({ length: count }, (_, index) => addDays(start, index));
+  const dates = bookableDateRange();
   const [weeklyAvailability, exceptions, bookings] = await Promise.all([
     getWeeklyAvailability(),
     getExceptionsForDates(dates),

@@ -49,3 +49,11 @@ export function addDays(date: string, days: number) {
   value.setDate(value.getDate() + days);
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
 }
+
+export function bookableDateRange(start = belgradeDate()) {
+  const [year, month] = start.split("-").map(Number);
+  const end = new Date(Date.UTC(year, month + 2, 0)).toISOString().slice(0, 10);
+  const dates: string[] = [];
+  for (let date = start; date <= end; date = addDays(date, 1)) dates.push(date);
+  return dates;
+}

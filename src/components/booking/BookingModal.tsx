@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BookingService } from "@/lib/booking/types";
-import { addDays, belgradeDate } from "@/lib/booking/time";
+import { belgradeDate, bookableDateRange } from "@/lib/booking/time";
 import { stepsForSchedulingMode } from "@/lib/booking/flow";
 
 type Step = number;
@@ -33,11 +33,6 @@ type BookingDetails = {
   instagram: string;
   note: string;
 };
-
-function nextDays(count = 45) {
-  const start = belgradeDate();
-  return Array.from({ length: count }, (_, index) => addDays(start, index));
-}
 
 function formatFullDate(date: string) {
   return new Intl.DateTimeFormat("sr-Latn-RS", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${date}T00:00:00`));
@@ -79,7 +74,8 @@ export function BookingModal({ open, onClose }: BookingModalProps) {
   const isInquiry = selectedService?.schedulingMode === "inquiry";
   const activeSteps = stepsForSchedulingMode(selectedService?.schedulingMode);
   const currentStep = activeSteps[step] ?? "USLUGA";
-  const days = useMemo(() => nextDays(), []);
+  const today = belgradeDate();
+  const days = useMemo(() => bookableDateRange(today), [today]);
   const groupedDays = useMemo(() => {
     return days.reduce<Array<{ month: string; dates: string[] }>>((groups, item) => {
       const month = monthKey(item);

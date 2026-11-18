@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { availableTimeSlots, blockingIntervals, dateHasAvailableSlot } from "@/lib/booking/availability";
-import { addDays, belgradeDate, intervalsOverlap, weekdayForDate } from "@/lib/booking/time";
+import { addDays, belgradeDate, bookableDateRange, intervalsOverlap, weekdayForDate } from "@/lib/booking/time";
+
+test("booking dates include the next two complete months", () => {
+  const dates = bookableDateRange("2026-11-18");
+  assert.equal(dates[0], "2026-11-18");
+  assert.equal(dates.at(-1), "2027-01-31");
+  assert.equal(bookableDateRange("2027-12-31").at(-1), "2028-02-29");
+});
 import { isDatabaseOverlapError, validateBookingRequestShape } from "@/lib/booking/server";
 import { validateCustomerDetails } from "@/lib/booking/validation";
 import { isAuthorizedAdmin } from "@/lib/supabase/server";
