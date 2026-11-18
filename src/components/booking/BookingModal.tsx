@@ -230,6 +230,7 @@ export function BookingModal({ open, onClose }: BookingModalProps) {
       aria-modal="true"
       role="dialog"
       aria-label="Zakazivanje termina"
+      data-lenis-prevent
       className="fixed inset-0 z-[110] flex h-[100dvh] items-stretch justify-stretch overflow-hidden bg-[#160f0c]/84 text-[#241916] backdrop-blur-md md:grid md:place-items-center md:p-8"
     >
       <div
@@ -245,13 +246,13 @@ export function BookingModal({ open, onClose }: BookingModalProps) {
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(250px,0.32fr)_minmax(0,0.68fr)]">
-          <aside className="shrink-0 border-b border-[#d8bd80]/25 p-4 md:border-b-0 md:border-r md:p-8 lg:p-10">
-            <h2 className="max-w-full overflow-hidden font-serif text-[clamp(2.35rem,10vw,3.25rem)] leading-[0.88] text-[#6f1d2a] md:text-[clamp(3.1rem,4.6vw,4.9rem)]">
+          <aside className="shrink-0 border-b border-[#d8bd80]/25 px-5 py-3 md:border-b-0 md:border-r md:p-8 lg:p-10">
+            <h2 className="max-w-full font-serif text-[clamp(2rem,8vw,3rem)] leading-[0.95] text-[#6f1d2a] md:text-[clamp(3.1rem,4.6vw,4.9rem)] md:leading-[0.88]">
               ZAKAŽI
-              <br />
+              <span className="md:hidden"> </span><br className="hidden md:block" />
               TERMIN
             </h2>
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 md:mt-10 md:grid md:gap-2">
+            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-0 md:mt-10 md:grid md:gap-2">
               {activeSteps.map((item, index) => (
                 <button
                   key={item}
