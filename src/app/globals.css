@@ -170,3 +170,39 @@ button:focus-visible {
     scroll-behavior: auto;
   }
 }
+
+.review-slide {
+  transition: opacity 450ms ease, transform 550ms ease;
+}
+
+.review-slide[aria-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(1rem);
+}
+
+.review-slide blockquote {
+  gap: 1.25rem;
+}
+
+.review-slide blockquote > span,
+.review-slide footer {
+  color: #edca84;
+  font-size: 1.5rem;
+  letter-spacing: 0.14em;
+}
+
+.review-slide blockquote p {
+  font-family: var(--font-display), serif;
+  font-size: clamp(1.65rem, 2.45vw, 2.75rem);
+  line-height: 1.24;
+}
+
+.review-slide footer {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-slide { transition: none; }
+}
