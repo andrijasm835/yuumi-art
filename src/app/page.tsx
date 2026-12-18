@@ -1,3 +1,4 @@
+import { Reviews } from "@/components/Reviews";
 import { ArtistScene } from "@/components/ArtistScene";
 import { BookingScene } from "@/components/BookingScene";
 import { CustomCursor } from "@/components/CustomCursor";
@@ -43,6 +44,7 @@ export default function Home() {
       <DetailsScene />
       <ArtistScene />
       <SelectedWorkGallery />
+      <Reviews />
       <BookingScene />
     </main>
   );

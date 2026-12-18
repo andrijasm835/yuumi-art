@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminReviews } from "./AdminReviews";
 import { useEffect, useState } from "react";
 import styles from "./AdminDashboard.module.css";
 import { bookingServices } from "@/lib/booking/services";
@@ -15,6 +16,7 @@ const statusLabels: Record<BookingStatus, string> = { pending: "Čeka potvrdu", 
 const pages = {
   overview: { label: "Pregled", icon: "◈", description: "Sve važno za tvoj radni dan, na jednom mestu." },
   bookings: { label: "Termini i upiti", icon: "☷", description: "Potvrdi nove zahteve i pronađi zakazivanja svojih klijenata." },
+  reviews: { label: "Recenzije", icon: "☆", description: "Pregledaj utiske klijenata i izaberi koje želiš da objaviš." },
   calendar: { label: "Kalendar", icon: "▦", description: "Pogledaj zakazane termine i slobodno vreme po danima." },
   hours: { label: "Radno vreme", icon: "◷", description: "Podesi kada klijenti mogu da zakažu termin tokom nedelje." },
   timeoff: { label: "Slobodni dani", icon: "☼", description: "Zatvori zakazivanje za odmor, putovanje ili slobodan dan." },
@@ -473,6 +475,7 @@ export function AdminDashboard() {
         {error ? <div className={styles.error} role="alert">{error}<button aria-label="Zatvori poruku" onClick={() => setError("")}>×</button></div> : null}
         {notice ? <div className={styles.notice} role="status">✓ {notice}</div> : null}
 
+        {page === "reviews" && <AdminReviews />}
         {page === "overview" ? <>
           <section className={styles.stats} aria-label="Pregled zakazivanja">
             <button className={styles.stat} onClick={() => openBookings("", today)}><span>TERMINI DANAS <i>◷</i></span><strong>{loading ? "—" : todaysBookings.length}</strong><small>Pogledaj današnji raspored ↗</small></button>
